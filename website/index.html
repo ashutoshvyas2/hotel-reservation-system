@@ -283,7 +283,7 @@
                 </label>
                 <label class="radio-pill">
                   <input type="radio" name="lockMode" value="PROTECTED" checked onchange="setLockLabMode('PROTECTED')">
-                  <span>✅ With Distributed Redis Lock (HRS Protocol)</span>
+                  <span>✅ With Simulated Distributed Lock (Redis Design Pattern)</span>
                 </label>
               </div>
             </div>
@@ -390,11 +390,14 @@
   <main id="view-architecture" class="app-view">
     <div class="guide-hero">
       <div class="guide-hero-container">
-        <span class="badge-academic">Software Engineering Technical Architecture</span>
+        <span class="badge-academic">Reference Architecture (Design Document)</span>
         <h1>How a Hotel Room Reservation System Works</h1>
         <p>
-          A comprehensive breakdown of the three-tier web architecture, concurrency locking protocols, 
-          DFD process models, relational database normalization, and state machine transitions.
+          A comprehensive breakdown of the proposed three-tier production architecture, concurrency locking protocols, 
+          DFD process models, relational database normalization, and state machine transitions from the technical report.
+        </p>
+        <p style="margin-top: 10px; font-size: 0.875rem; opacity: 0.9;">
+          <strong>Note on Implementation:</strong> This interactive web simulator is built with vanilla <strong>HTML, CSS, and JavaScript</strong> (no backend server required), and the PDF technical report is generated with <strong>Python and ReportLab</strong>. Technologies shown below (React, TypeScript, Django, Redis, PostgreSQL) represent the <em>proposed reference architecture</em> documented in the report.
         </p>
       </div>
     </div>
@@ -413,9 +416,16 @@
       <!-- TAB 1: 3-TIER ARCHITECTURE -->
       <div id="arch-tab-tier" class="arch-panel active">
         <div class="guide-card">
-          <h3>Three-Tier Web Application Architecture</h3>
+          <h3>Proposed Three-Tier Production Architecture</h3>
+          <div class="callout-box" style="margin-bottom: 18px;">
+            <h4>Implemented vs. Reference Architecture</h4>
+            <p>
+              <strong>Implemented in this repo:</strong> Interactive browser simulator in <strong>HTML, CSS, and JavaScript</strong> (in-memory state), plus a 36-page PDF technical report generated with <strong>Python &amp; ReportLab</strong>.<br/>
+              <strong>Proposed production design (below):</strong> React, TypeScript, Django REST Framework, Redis, and PostgreSQL describe the target architecture designed in the technical report—not dependencies running inside this static demo.
+            </p>
+          </div>
           <p>
-            The Hotel Room Reservation System separates responsibilities across Presentation, Application/API, 
+            In the target production design, the Hotel Room Reservation System separates responsibilities across Presentation, Application/API, 
             and Data Persistence layers to guarantee maintainability, security, and independent scalability.
           </p>
 
