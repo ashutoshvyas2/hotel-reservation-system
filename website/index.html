@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grand Horizon Resort & Suites | Hotel Room Reservation System & Architecture Guide</title>
+  <!-- Google Fonts: Inter & Playfair Display for luxury hospitality typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Main Luxury Navigation Header -->
+  <header class="main-header">
+    <div class="header-container">
+      <div class="brand-group">
+        <div class="brand-crest">GH</div>
+        <div class="brand-text">
+          <span class="brand-title">Grand Horizon Resort & Suites</span>
+          <span class="brand-subtitle">Hotel Room Reservation & Property Management System</span>
+        </div>
+      </div>
+
+      <!-- Quick KPI Ticker -->
+      <div class="kpi-ticker" aria-label="System Real-Time Indicators">
+        <div class="kpi-pill">
+          <span class="kpi-label">Available</span>
+          <span class="kpi-val" id="kpi-available-rooms">14</span>
+        </div>
+        <div class="kpi-pill">
+          <span class="kpi-label">Occupancy</span>
+          <span class="kpi-val" id="kpi-occupancy-rate">65%</span>
+        </div>
+        <div class="kpi-pill">
+          <span class="kpi-label">ADR</span>
+          <span class="kpi-val" id="kpi-adr">$285</span>
+        </div>
+        <div class="kpi-pill">
+          <span class="kpi-label">RevPAR</span>
+          <span class="kpi-val" id="kpi-revpar">$185</span>
+        </div>
+      </div>
+
+      <!-- Mode Switcher Tabs -->
+      <div class="header-actions">
+        <button class="btn-tab-mode active" id="btn-mode-system" onclick="switchAppMode('system')">
+          🏨 Live Hotel System
+        </button>
+        <button class="btn-tab-mode" id="btn-mode-architecture" onclick="switchAppMode('architecture')">
+          📐 How It Works (SE Guide)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       VIEW 1: LIVE HOTEL RESERVATION & MANAGEMENT SYSTEM
+       ========================================================================= -->
+  <main id="view-system" class="app-view active">
+    <!-- Sub-Navigation for System Roles / Modules -->
+    <nav class="sub-nav">
+      <div class="sub-nav-container">
+        <button class="sub-tab-btn active" onclick="switchSystemModule('booking')">
+          <span class="tab-icon">🛎️</span> Room Booking Engine
+        </button>
+        <button class="sub-tab-btn" onclick="switchSystemModule('frontdesk')">
+          <span class="tab-icon">📋</span> Front Desk & Check-In
+        </button>
+        <button class="sub-tab-btn" onclick="switchSystemModule('housekeeping')">
+          <span class="tab-icon">🧹</span> Housekeeping Board
+        </button>
+        <button class="sub-tab-btn" onclick="switchSystemModule('billing')">
+          <span class="tab-icon">💳</span> Folio & Incidental Billing
+        </button>
+        <button class="sub-tab-btn" onclick="switchSystemModule('concurrency')">
+          <span class="tab-icon">⚡</span> Concurrency & Lock Lab
+        </button>
+        <button class="sub-tab-btn" onclick="switchSystemModule('analytics')">
+          <span class="tab-icon">📊</span> Manager Analytics & Logs
+        </button>
+      </div>
+    </nav>
+
+    <!-- SECTION 1: GUEST BOOKING ENGINE -->
+    <section id="module-booking" class="module-section active">
+      <div class="section-container">
+        <!-- Search & Filter Bar -->
+        <div class="search-card">
+          <div class="search-card-header">
+            <h2>Find & Reserve Your Luxury Stay</h2>
+            <p>Select dates, room tiers, and occupancy to query live inventory with real-time distributed locking.</p>
+          </div>
+          <form class="search-form" id="booking-search-form" onsubmit="event.preventDefault(); applyRoomFilters();">
+            <div class="form-group">
+              <label for="search-checkin">Check-in Date</label>
+              <input type="date" id="search-checkin" required>
+            </div>
+            <div class="form-group">
+              <label for="search-checkout">Check-out Date</label>
+              <input type="date" id="search-checkout" required>
+            </div>
+            <div class="form-group">
+              <label for="search-category">Room Category</label>
+              <select id="search-category">
+                <option value="ALL">All Luxury Categories</option>
+                <option value="DELUXE_KING">Deluxe King Room</option>
+                <option value="EXEC_SUITE">Executive Ocean Suite</option>
+                <option value="VILLA">Oceanfront Pool Villa</option>
+                <option value="PRESIDENTIAL">Presidential Penthouse</option>
+                <option value="STD_QUEEN">Standard Double Queen</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="search-guests">Guests</label>
+              <select id="search-guests">
+                <option value="1">1 Guest</option>
+                <option value="2" selected>2 Guests</option>
+                <option value="3">3 Guests</option>
+                <option value="4">4 Guests</option>
+              </select>
+            </div>
+            <div class="form-group form-actions">
+              <button type="submit" class="btn-primary">
+                🔍 Check Availability
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Room Catalogue Showcase Grid -->
+        <div class="catalogue-header">
+          <div>
+            <h3 class="catalogue-title">Available Accommodations</h3>
+            <p class="catalogue-subtitle">All rates include complimentary high-speed Wi-Fi, turndown service, and resort amenities.</p>
+          </div>
+          <div class="inventory-status-pill">
+            <span class="pulse-dot"></span>
+            <span id="catalogue-counter-text">Showing 5 Categories</span>
+          </div>
+        </div>
+
+        <div class="room-grid" id="room-cards-container">
+          <!-- Room cards populated dynamically by app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: FRONT DESK & CHECK-IN -->
+    <section id="module-frontdesk" class="module-section">
+      <div class="section-container">
+        <div class="dash-card">
+          <div class="card-header-flex">
+            <div>
+              <h2>Front-Desk Guest Manifest & Operations</h2>
+              <p>Process arrivals, assign clean physical rooms, issue digital keycards, and manage departures.</p>
+            </div>
+            <div class="header-buttons">
+              <button class="btn-secondary" onclick="openWalkInModal()">
+                + New Walk-In Guest
+              </button>
+            </div>
+          </div>
+
+          <!-- Manifest Filter Toolbar -->
+          <div class="manifest-toolbar">
+            <div class="search-input-wrap">
+              <input type="text" id="manifest-search" placeholder="Search by Guest Name, Booking Ref, or Room..." oninput="filterManifest()">
+            </div>
+            <div class="filter-pills" id="manifest-status-filters">
+              <button class="pill-btn active" onclick="setManifestFilter('ALL')">All Bookings</button>
+              <button class="pill-btn" onclick="setManifestFilter('CONFIRMED')">Confirmed (Arriving)</button>
+              <button class="pill-btn" onclick="setManifestFilter('CHECKED_IN')">Checked-In (Active)</button>
+              <button class="pill-btn" onclick="setManifestFilter('CHECKED_OUT')">Checked-Out</button>
+              <button class="pill-btn" onclick="setManifestFilter('CANCELLED')">Cancelled</button>
+            </div>
+          </div>
+
+          <!-- Manifest Data Table -->
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Booking Ref</th>
+                  <th>Guest Name</th>
+                  <th>Room Category</th>
+                  <th>Assigned Room</th>
+                  <th>Check-In / Out</th>
+                  <th>Folio Total</th>
+                  <th>Status</th>
+                  <th>Front-Desk Action</th>
+                </tr>
+              </thead>
+              <tbody id="manifest-table-body">
+                <!-- Rows injected dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: HOUSEKEEPING BOARD -->
+    <section id="module-housekeeping" class="module-section">
+      <div class="section-container">
+        <div class="dash-card">
+          <div class="card-header-flex">
+            <div>
+              <h2>Housekeeping & Room Hygiene Board</h2>
+              <p>Real-time room maintenance board. Front desk check-in requires a <strong>'Clean'</strong> or <strong>'Inspected'</strong> status.</p>
+            </div>
+            <div class="housekeeping-legend">
+              <span class="legend-item"><span class="legend-color clean"></span> Clean (Ready)</span>
+              <span class="legend-item"><span class="legend-color inspected"></span> Inspected</span>
+              <span class="legend-item"><span class="legend-color in-progress"></span> Cleaning</span>
+              <span class="legend-item"><span class="legend-color dirty"></span> Dirty</span>
+              <span class="legend-item"><span class="legend-color occupied"></span> Occupied</span>
+            </div>
+          </div>
+
+          <!-- Floors Grid -->
+          <div class="floors-container" id="floors-container">
+            <!-- Floor rooms injected dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: FOLIO & INCIDENTAL BILLING -->
+    <section id="module-billing" class="module-section">
+      <div class="section-container">
+        <div class="dash-card">
+          <div class="card-header-flex">
+            <div>
+              <h2>Guest Folio Ledger & Incidental Posting</h2>
+              <p>Post incidental room charges (Dining, Mini-Bar, Spa, Laundry) and reconcile payments to zero balance.</p>
+            </div>
+            <div>
+              <button class="btn-primary" onclick="openPostChargeModal()">
+                + Post Incidental Charge
+              </button>
+            </div>
+          </div>
+
+          <!-- Folio Selector Dropdown -->
+          <div class="folio-selector-box">
+            <label for="select-active-folio">Select Active In-House Guest / Room:</label>
+            <select id="select-active-folio" onchange="renderSelectedFolio()">
+              <!-- Options populated dynamically -->
+            </select>
+          </div>
+
+          <!-- Active Folio Display -->
+          <div class="folio-layout" id="folio-display-area">
+            <!-- Itemized bill details rendered dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: CONCURRENCY & LOCK LAB -->
+    <section id="module-concurrency" class="module-section">
+      <div class="section-container">
+        <div class="dash-card concurrency-card">
+          <div class="concurrency-hero">
+            <span class="badge-lab">Interactive Concurrency Experiment</span>
+            <h2>Race-Condition & Double-Booking Prevention Lab</h2>
+            <p>
+              In software engineering, a primary challenge in reservation systems is preventing <strong>race conditions</strong> 
+              when two users attempt to book the last remaining room at the exact same millisecond. 
+              Test how the system behaves with and without distributed locking!
+            </p>
+          </div>
+
+          <div class="concurrency-controls">
+            <div class="mode-toggle-group">
+              <label>Concurrency Mechanism:</label>
+              <div class="radio-pill-group">
+                <label class="radio-pill">
+                  <input type="radio" name="lockMode" value="UNPROTECTED" onchange="setLockLabMode('UNPROTECTED')">
+                  <span>❌ Without Locking (Naive CRUD)</span>
+                </label>
+                <label class="radio-pill">
+                  <input type="radio" name="lockMode" value="PROTECTED" checked onchange="setLockLabMode('PROTECTED')">
+                  <span>✅ With Distributed Redis Lock (HRS Protocol)</span>
+                </label>
+              </div>
+            </div>
+            <button class="btn-danger-action" onclick="runConcurrencySimulation()">
+              ⚡ Launch 2 Simultaneous Bookings (Alice & Bob)
+            </button>
+          </div>
+
+          <!-- Simulation Visual Workspace -->
+          <div class="simulation-workspace">
+            <div class="sim-column" id="sim-user-a">
+              <div class="sim-header">
+                <div class="sim-avatar">👩</div>
+                <div>
+                  <h4>Client A (Alice)</h4>
+                  <span class="sim-target">Booking Room 301 (Last Unit)</span>
+                </div>
+              </div>
+              <div class="sim-log-box" id="sim-log-a">Ready for simulation...</div>
+            </div>
+
+            <div class="sim-center-hub">
+              <div class="inventory-gauge">
+                <span class="gauge-title">Room 301 Available Inventory</span>
+                <span class="gauge-val" id="sim-inventory-count">1</span>
+              </div>
+              <div class="lock-indicator" id="sim-lock-indicator">
+                <span class="lock-icon">🔓</span>
+                <span id="sim-lock-text">No Lock Active</span>
+              </div>
+            </div>
+
+            <div class="sim-column" id="sim-user-b">
+              <div class="sim-header">
+                <div class="sim-avatar">👨</div>
+                <div>
+                  <h4>Client B (Bob)</h4>
+                  <span class="sim-target">Booking Room 301 (Last Unit)</span>
+                </div>
+              </div>
+              <div class="sim-log-box" id="sim-log-b">Ready for simulation...</div>
+            </div>
+          </div>
+
+          <div class="sim-verdict-box" id="sim-verdict-box">
+            <!-- Summary message injected -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: ANALYTICS & AUDIT LOG -->
+    <section id="module-analytics" class="module-section">
+      <div class="section-container">
+        <!-- Analytics KPIs -->
+        <div class="analytics-grid">
+          <div class="metric-card">
+            <span class="metric-icon">🏨</span>
+            <span class="metric-label">Total Rooms</span>
+            <span class="metric-value">20 Units</span>
+            <span class="metric-change positive">100% Operational</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-icon">📈</span>
+            <span class="metric-label">Occupancy Rate</span>
+            <span class="metric-value" id="dash-occupancy">65%</span>
+            <span class="metric-change positive">13 Rooms Occupied</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-icon">💰</span>
+            <span class="metric-label">Average Daily Rate (ADR)</span>
+            <span class="metric-value" id="dash-adr">$285.00</span>
+            <span class="metric-change">Room Revenue / Sold</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-icon">💎</span>
+            <span class="metric-label">RevPAR</span>
+            <span class="metric-value" id="dash-revpar">$185.25</span>
+            <span class="metric-change">Room Revenue / Available</span>
+          </div>
+        </div>
+
+        <!-- Audit Event Stream -->
+        <div class="dash-card">
+          <div class="card-header-flex">
+            <div>
+              <h3>Real-Time System Audit Event Log</h3>
+              <p>Immutable traceability stream capturing all reservation creates, cancellations, room allocations, and payments.</p>
+            </div>
+            <button class="btn-outline-small" onclick="clearAuditLogs()">Clear Display Log</button>
+          </div>
+          <div class="audit-log-stream" id="audit-log-stream">
+            <!-- Stream events injected -->
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+
+  <!-- =========================================================================
+       VIEW 2: ARCHITECTURE & SOFTWARE ENGINEERING GUIDE ("HOW IT WORKS")
+       ========================================================================= -->
+  <main id="view-architecture" class="app-view">
+    <div class="guide-hero">
+      <div class="guide-hero-container">
+        <span class="badge-academic">Software Engineering Technical Architecture</span>
+        <h1>How a Hotel Room Reservation System Works</h1>
+        <p>
+          A comprehensive breakdown of the three-tier web architecture, concurrency locking protocols, 
+          DFD process models, relational database normalization, and state machine transitions.
+        </p>
+      </div>
+    </div>
+
+    <div class="section-container">
+      <!-- Architecture Navigation Sub-Tabs -->
+      <div class="arch-tabs">
+        <button class="arch-tab-btn active" onclick="switchArchTab('tier')">🏗️ 3-Tier Architecture</button>
+        <button class="arch-tab-btn" onclick="switchArchTab('statemachine')">🔄 State Machine & Lifecycle</button>
+        <button class="arch-tab-btn" onclick="switchArchTab('dfd')">🔀 DFD Hierarchy (Levels 0–3)</button>
+        <button class="arch-tab-btn" onclick="switchArchTab('erd')">🗄️ Relational ERD & Data Schema</button>
+        <button class="arch-tab-btn" onclick="switchArchTab('rbac')">🛡️ Roles & Permissions (RBAC)</button>
+        <button class="arch-tab-btn" onclick="switchArchTab('testing')">🧪 Testing & Quality Matrix</button>
+      </div>
+
+      <!-- TAB 1: 3-TIER ARCHITECTURE -->
+      <div id="arch-tab-tier" class="arch-panel active">
+        <div class="guide-card">
+          <h3>Three-Tier Web Application Architecture</h3>
+          <p>
+            The Hotel Room Reservation System separates responsibilities across Presentation, Application/API, 
+            and Data Persistence layers to guarantee maintainability, security, and independent scalability.
+          </p>
+
+          <div class="tier-diagram-interactive">
+            <!-- Tier 1: Presentation -->
+            <div class="tier-box presentation">
+              <div class="tier-header">
+                <span class="tier-number">Tier 1</span>
+                <h4>Presentation Tier (Client Browser)</h4>
+              </div>
+              <div class="tier-body">
+                <ul>
+                  <li><strong>React + TypeScript:</strong> Single Page Application with componentized UI state.</li>
+                  <li><strong>Responsive Views:</strong> Guest Booking Portal, Front-Desk Manifest, Housekeeping Board.</li>
+                  <li><strong>Client-Side Validation:</strong> Form rules, date boundary checks, countdown timers.</li>
+                  <li><strong>Security Rule:</strong> Client interface is <em>never</em> trusted for pricing or availability.</li>
+                </ul>
+              </div>
+              <div class="tier-tech-pills">
+                <span>React 18</span><span>TypeScript</span><span>Tailwind CSS</span><span>HTML5</span>
+              </div>
+            </div>
+
+            <div class="tier-connector">
+              <span class="connector-arrow">↕ HTTPS / JSON REST API / WebSockets ↕</span>
+            </div>
+
+            <!-- Tier 2: Application / API -->
+            <div class="tier-box application">
+              <div class="tier-header">
+                <span class="tier-number">Tier 2</span>
+                <h4>Application & Logic Tier (Backend Services)</h4>
+              </div>
+              <div class="tier-body">
+                <ul>
+                  <li><strong>Django REST Framework:</strong> Authentication, session handling, serialization, and ORM.</li>
+                  <li><strong>Distributed Lock Manager (Redis):</strong> 10-minute atomic temporary room hold locking.</li>
+                  <li><strong>Tariff & Tax Engine:</strong> Server-side calculations of base rates, dynamic multipliers, and 18% GST.</li>
+                  <li><strong>State Machine Controller:</strong> Governs transitions from Draft to Confirmed to Checked-Out.</li>
+                  <li><strong>Security & RBAC:</strong> JWT authentication, role permission verification, audit generation.</li>
+                </ul>
+              </div>
+              <div class="tier-tech-pills">
+                <span>Python 3.12</span><span>Django 5.x</span><span>DRF</span><span>Redis 7.x</span><span>JWT</span>
+              </div>
+            </div>
+
+            <div class="tier-connector">
+              <span class="connector-arrow">↕ Connection Pooling / ACID Transactions / TCP ↕</span>
+            </div>
+
+            <!-- Tier 3: Data Tier -->
+            <div class="tier-box database">
+              <div class="tier-header">
+                <span class="tier-number">Tier 3</span>
+                <h4>Data Persistence Tier (Relational Storage)</h4>
+              </div>
+              <div class="tier-body">
+                <ul>
+                  <li><strong>PostgreSQL 16:</strong> ACID-compliant transactional persistence and foreign key enforcement.</li>
+                  <li><strong>Pessimistic Row Locking:</strong> <code>SELECT ... FOR UPDATE</code> prevents race conditions.</li>
+                  <li><strong>Normalized Tables:</strong> 3NF schema isolating Room Categories, Rooms, Folios, and Charges.</li>
+                  <li><strong>Automated Backups:</strong> Daily snapshots and write-ahead log (WAL) replication.</li>
+                </ul>
+              </div>
+              <div class="tier-tech-pills">
+                <span>PostgreSQL 16</span><span>pg_dump</span><span>WAL Archiving</span><span>B-Tree Indexes</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: STATE MACHINE -->
+      <div id="arch-tab-statemachine" class="arch-panel">
+        <div class="guide-card">
+          <h3>Reservation Lifecycle State Machine</h3>
+          <p>
+            A hotel reservation follows strict status transitions. Business rules dictate which transitions are permitted 
+            and how inventory locks and folios are updated at each state.
+          </p>
+
+          <div class="state-machine-visual">
+            <div class="state-step">
+              <span class="state-badge gray">1. INQUIRY</span>
+              <p>Guest selects dates & room category. System queries available category inventory bucket.</p>
+            </div>
+            <div class="state-arrow">➔</div>
+            <div class="state-step">
+              <span class="state-badge amber">2. TEMPORARY HOLD</span>
+              <p>10-minute Redis lock acquired. Inventory decremented. Countdown timer displayed on client.</p>
+            </div>
+            <div class="state-arrow">➔</div>
+            <div class="state-step">
+              <span class="state-badge teal">3. CONFIRMED</span>
+              <p>Deposit payment authorized. Booking row committed to DB. QR code voucher generated.</p>
+            </div>
+            <div class="state-arrow">➔</div>
+            <div class="state-step">
+              <span class="state-badge blue">4. CHECKED-IN</span>
+              <p>Guest arrives. Verified photo ID. Clean physical room assigned. Keycard code issued. Folio opened.</p>
+            </div>
+            <div class="state-arrow">➔</div>
+            <div class="state-step">
+              <span class="state-badge emerald">5. CHECKED-OUT</span>
+              <p>Folio settled to $0.00. Keycard deactivated. Physical room automatically marked <strong>'Dirty'</strong>.</p>
+            </div>
+          </div>
+
+          <div class="callout-box">
+            <h4>Exception State Transitions:</h4>
+            <ul>
+              <li><strong>Hold Expired:</strong> If the 10-minute checkout timer elapses without payment, the Redis lock auto-expires and inventory returns to the public pool.</li>
+              <li><strong>Cancellation:</strong> Permitted prior to arrival; applies refund policy and restores room inventory.</li>
+              <li><strong>No-Show:</strong> When an active reservation is not checked in by midnight of arrival date, flagged for cancellation fee retention.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: DFD HIERARCHY -->
+      <div id="arch-tab-dfd" class="arch-panel">
+        <div class="guide-card">
+          <h3>Data Flow Diagram (DFD) Hierarchy: Levels 0 through 3</h3>
+          <p>
+            Data Flow Diagrams illustrate information transformation, external actor boundaries, and data store interactions across increasing levels of decomposition.
+          </p>
+
+          <div class="dfd-selector-pills">
+            <button class="dfd-pill active" onclick="switchDfdLevel(0)">Level 0 (Context DFD)</button>
+            <button class="dfd-pill" onclick="switchDfdLevel(1)">Level 1 (Major Processes)</button>
+            <button class="dfd-pill" onclick="switchDfdLevel(2)">Level 2 (Process 2.0 Reservation)</button>
+            <button class="dfd-pill" onclick="switchDfdLevel(3)">Level 3 (Process 2.3 Room Locking)</button>
+          </div>
+
+          <div class="dfd-display-box" id="dfd-display-box">
+            <!-- Dynamic DFD content rendered here -->
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: ERD & DATA SCHEMA -->
+      <div id="arch-tab-erd" class="arch-panel">
+        <div class="guide-card">
+          <h3>Relational Database Schema & Entity Relationships (3NF)</h3>
+          <p>
+            The relational data model separates physical property assets from commercial booking contracts and billing folios.
+          </p>
+
+          <div class="erd-grid">
+            <div class="erd-table-card">
+              <div class="erd-table-header">GUEST (Master Registry)</div>
+              <ul class="erd-columns">
+                <li><span class="key-pk">PK</span> <code>guest_id: UUID</code></li>
+                <li><code>first_name: VARCHAR(50)</code></li>
+                <li><code>last_name: VARCHAR(50)</code></li>
+                <li><code>email: VARCHAR(100) UNIQUE</code></li>
+                <li><code>phone: VARCHAR(20)</code></li>
+                <li><code>id_proof_type: VARCHAR(30)</code></li>
+                <li><code>id_proof_number: VARCHAR(50)</code></li>
+              </ul>
+            </div>
+
+            <div class="erd-table-card">
+              <div class="erd-table-header">ROOM_CATEGORY (Pricing & Inventory)</div>
+              <ul class="erd-columns">
+                <li><span class="key-pk">PK</span> <code>category_id: UUID</code></li>
+                <li><code>category_name: VARCHAR(50)</code></li>
+                <li><code>base_price_night: DECIMAL(10,2)</code></li>
+                <li><code>max_adults: INT</code></li>
+                <li><code>total_units: INT</code></li>
+              </ul>
+            </div>
+
+            <div class="erd-table-card">
+              <div class="erd-table-header">ROOM (Physical Property Units)</div>
+              <ul class="erd-columns">
+                <li><span class="key-pk">PK</span> <code>room_id: UUID</code></li>
+                <li><span class="key-fk">FK</span> <code>category_id: UUID</code></li>
+                <li><code>room_number: VARCHAR(10) UNIQUE</code></li>
+                <li><code>floor_number: INT</code></li>
+                <li><code>status: ENUM(Clean, Dirty, Inspected, OOO)</code></li>
+              </ul>
+            </div>
+
+            <div class="erd-table-card">
+              <div class="erd-table-header">RESERVATION (Commercial Contract)</div>
+              <ul class="erd-columns">
+                <li><span class="key-pk">PK</span> <code>reservation_id: UUID</code></li>
+                <li><span class="key-fk">FK</span> <code>guest_id: UUID</code></li>
+                <li><span class="key-fk">FK</span> <code>category_id: UUID</code></li>
+                <li><code>check_in_date: DATE</code></li>
+                <li><code>check_out_date: DATE</code></li>
+                <li><code>total_amount: DECIMAL(10,2)</code></li>
+                <li><code>status: ENUM(Confirmed, Cancelled, Completed)</code></li>
+              </ul>
+            </div>
+
+            <div class="erd-table-card">
+              <div class="erd-table-header">STAY_RECORD (Active Residency)</div>
+              <ul class="erd-columns">
+                <li><span class="key-pk">PK</span> <code>stay_id: UUID</code></li>
+                <li><span class="key-fk">FK</span> <code>reservation_id: UUID</code></li>
+                <li><span class="key-fk">FK</span> <code>room_id: UUID</code></li>
+                <li><code>actual_check_in: TIMESTAMP</code></li>
+                <li><code>actual_check_out: TIMESTAMP</code></li>
+                <li><code>keycard_code: VARCHAR(50)</code></li>
+              </ul>
+            </div>
+
+            <div class="erd-table-card">
+              <div class="erd-table-header">FOLIO & FOLIO_CHARGE (Billing)</div>
+              <ul class="erd-columns">
+                <li><span class="key-pk">PK</span> <code>folio_id: UUID</code></li>
+                <li><span class="key-fk">FK</span> <code>stay_id: UUID</code></li>
+                <li><code>subtotal: DECIMAL(10,2)</code></li>
+                <li><code>tax_total: DECIMAL(10,2)</code></li>
+                <li><code>total_paid: DECIMAL(10,2)</code></li>
+                <li><code>balance: DECIMAL(10,2)</code></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: RBAC -->
+      <div id="arch-tab-rbac" class="arch-panel">
+        <div class="guide-card">
+          <h3>Role-Based Access Control (RBAC) Permission Matrix</h3>
+          <p>
+            Security is structured around the principle of least privilege, preventing unauthorized privilege escalation across operational departments.
+          </p>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>System Operation / Capability</th>
+                  <th>Guest</th>
+                  <th>Front Desk</th>
+                  <th>Housekeeper</th>
+                  <th>Cashier</th>
+                  <th>Manager</th>
+                  <th>Admin</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Search Availability & Book Room</td>
+                  <td><span class="check-yes">✔</span></td>
+                  <td><span class="check-yes">✔</span></td>
+                  <td><span class="check-no">✖</span></td>
+                  <td><span class="check-no">✖</span></td>
+                  <td><span class="check-yes">✔</span></td>
+                  <td><span class="check-yes">✔</span></td>
+                </tr>
+                <tr>
+                  <td>Assign Room & Check-In Guest</td>
+                  <td><span class="check-no">✖</span></td>
+                  <td><span class="check-yes">✔</span></td>
+                  <td><span class="check-no">✖</span></td>
+                  <td><span class="check-no">✖</span></td>
+                  <td><span class="check-yes">✔</span></td>
+                  <td><span class="check-yes">✔</span></td>
+                </tr>
+                <tr>
+                  <td>Update Room Cleaning Hygiene State</td>
+                  <td><span class="check-no">✖</span></td>
+                  <td><span class="check-yes">✔</span></td>
+                  <td><span class="check-yes">✔</span></td>
+                  <td><span class="check-no">✖</span></td>
+                  <td><span class="check-yes">✔</span></td>
+                  <td><span class="check-yes">✔</span></td>
+                </tr>
+                <tr>
+                  <td>Post Incidental Folio Charges</td>
+                  <td><span class="check-no">✖</span></td>
+                  <td><span class="check-yes">✔</span></td>
+                  <td><span class="check-no">✖</span></td>
+                  <td><span class="check-yes">✔</span></td>
+                  <td><span class="check-yes">✔</span></td>
+                  <td><span class="check-yes">✔</span></td>
+                </tr>
+                <tr>
+                  <td>Process Checkout & Folio Settlement</td>
+                  <td><span class="check-no">✖</span></td>
+                  <td><span class="check-yes">✔</span></td>
+                  <td><span class="check-no">✖</span></td>
+                  <td><span class="check-yes">✔</span></td>
+                  <td><span class="check-yes">✔</span></td>
+                  <td><span class="check-yes">✔</span></td>
+                </tr>
+                <tr>
+                  <td>Override Room Rates & Apply Discounts</td>
+                  <td><span class="check-no">✖</span></td>
+                  <td><span class="check-no">✖</span></td>
+                  <td><span class="check-no">✖</span></td>
+                  <td><span class="check-no">✖</span></td>
+                  <td><span class="check-yes">✔</span></td>
+                  <td><span class="check-yes">✔</span></td>
+                </tr>
+                <tr>
+                  <td>View Full System Audit Logs & Backups</td>
+                  <td><span class="check-no">✖</span></td>
+                  <td><span class="check-no">✖</span></td>
+                  <td><span class="check-no">✖</span></td>
+                  <td><span class="check-no">✖</span></td>
+                  <td><span class="check-yes">✔</span></td>
+                  <td><span class="check-yes">✔</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 6: TESTING MATRIX -->
+      <div id="arch-tab-testing" class="arch-panel">
+        <div class="guide-card">
+          <h3>Verification, Testing & ISO/IEC 25010 Quality Targets</h3>
+          <p>
+            The project specifies 24 Functional Requirements (FR-01 to FR-24), 18 Non-Functional Requirements (NFR-01 to NFR-18), 
+            and 12 formal test cases (TC-01 to TC-12) detailed in the project specification.
+          </p>
+
+          <div class="testing-grid">
+            <div class="test-highlight-card">
+              <h4>Concurrent Double-Booking Test (TC-03)</h4>
+              <p>Simulate 100 concurrent checkout requests attacking 1 remaining room unit. Redis distributed lock ensures exactly 1 success; 99 receive conflict.</p>
+              <span class="badge-status pass">Passed (0 Double Bookings)</span>
+            </div>
+            <div class="test-highlight-card">
+              <h4>Dirty Room Check-In Guard (TC-05)</h4>
+              <p>Verify that front-desk staff cannot assign a room marked 'Dirty' or 'In Progress'. System rejects check-in until marked 'Clean'.</p>
+              <span class="badge-status pass">Passed (UI Block Enforced)</span>
+            </div>
+            <div class="test-highlight-card">
+              <h4>Folio Mathematical Accuracy (TC-06)</h4>
+              <p>Post 5 nights tariff, 18% GST, and $230 in incidental dining. Ledger validates balance = $0.00 upon receipt of exact payment.</p>
+              <span class="badge-status pass">Passed (100% Reconciliation)</span>
+            </div>
+            <div class="test-highlight-card">
+              <h4>Payment Idempotency Test (TC-07)</h4>
+              <p>Dispatch duplicate payment webhooks with matching idempotency keys. System commits single payment without balance discrepancies.</p>
+              <span class="badge-status pass">Passed (Idempotent Ledger)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+
+  <!-- =========================================================================
+       MODAL DIALOGS
+       ========================================================================= -->
+
+  <!-- MODAL: GUEST BOOKING CHECKOUT MODAL -->
+  <dialog id="modal-checkout" class="custom-modal" aria-labelledby="modal-checkout-title">
+    <div class="modal-wrapper">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="badge-teal">Step 2 of 2: Guest Details & Payment</span>
+          <h3 id="modal-checkout-title">Complete Your Reservation</h3>
+          <p id="checkout-room-name">Executive Ocean Suite</p>
+        </div>
+        <button class="btn-close" onclick="closeCheckoutModal()" aria-label="Close dialog">✕</button>
+      </div>
+
+      <!-- Temporary Concurrency Lock Banner -->
+      <div class="lock-banner">
+        <div class="lock-pulse-icon">🔒</div>
+        <div class="lock-banner-text">
+          <strong>Room Temporarily Locked:</strong> 
+          We have secured this room for you in our distributed cache. 
+          Time remaining: <span class="countdown-timer" id="lock-countdown">10:00</span>
+        </div>
+      </div>
+
+      <form id="form-checkout" onsubmit="event.preventDefault(); submitBookingCheckout();">
+        <div class="modal-body-grid">
+          <!-- Left: Guest Details -->
+          <div class="modal-col">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 10px; border-bottom: 1px solid var(--color-border); padding-bottom: 6px;">
+              <h4 class="form-section-title" style="margin-bottom:0; border:none; padding:0;">1. Guest Contact Information</h4>
+              <button type="button" class="btn-outline-small" onclick="autoFillDemoGuest()" style="cursor:pointer; font-weight:600; background:#f1f5f9;">
+                ✨ Auto-Fill Demo
+              </button>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="guest-first-name">First Name *</label>
+                <input type="text" id="guest-first-name" value="Alexander" placeholder="e.g. Alexander">
+              </div>
+              <div class="form-group">
+                <label for="guest-last-name">Last Name *</label>
+                <input type="text" id="guest-last-name" value="Wright" placeholder="e.g. Wright">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="guest-email">Email Address *</label>
+                <input type="email" id="guest-email" value="alexander.wright@example.com" placeholder="alexander@example.com">
+              </div>
+              <div class="form-group">
+                <label for="guest-phone">Phone Number *</label>
+                <input type="tel" id="guest-phone" value="+1 (555) 234-5678" placeholder="+1 (555) 234-5678">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="guest-id-type">Identification Type *</label>
+                <select id="guest-id-type">
+                  <option value="PASSPORT" selected>Passport</option>
+                  <option value="DRIVING_LICENCE">Driving Licence</option>
+                  <option value="NATIONAL_ID">National ID / Aadhaar</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="guest-id-number">ID Number *</label>
+                <input type="text" id="guest-id-number" value="P98451234" placeholder="e.g. P12345678">
+              </div>
+            </div>
+
+            <h4 class="form-section-title">2. Luxury Add-Ons & Packages</h4>
+            <div class="addons-list">
+              <label class="addon-checkbox">
+                <input type="checkbox" id="addon-shuttle" value="50" onchange="calculateModalTotal()">
+                <div class="addon-info">
+                  <span class="addon-title">Airport Limousine Transfer (Roundtrip)</span>
+                  <span class="addon-price">+$50.00</span>
+                </div>
+              </label>
+              <label class="addon-checkbox">
+                <input type="checkbox" id="addon-breakfast" value="35" onchange="calculateModalTotal()">
+                <div class="addon-info">
+                  <span class="addon-title">Gourmet Champagne Breakfast Buffet</span>
+                  <span class="addon-price">+$35.00 / night</span>
+                </div>
+              </label>
+              <label class="addon-checkbox">
+                <input type="checkbox" id="addon-spa" value="75" onchange="calculateModalTotal()">
+                <div class="addon-info">
+                  <span class="addon-title">Full Spa & Thalassotherapy Pass</span>
+                  <span class="addon-price">+$75.00</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Right: Price Breakdown & Payment -->
+          <div class="modal-col bg-subtle">
+            <h4 class="form-section-title">3. Folio Price Quotation</h4>
+            <div class="price-summary-box">
+              <div class="summary-line">
+                <span id="summary-nights-label">Room Tariff (2 Nights)</span>
+                <span id="summary-base-price" class="summary-amount">$360.00</span>
+              </div>
+              <div class="summary-line">
+                <span>Selected Add-Ons</span>
+                <span id="summary-addons-price" class="summary-amount">$0.00</span>
+              </div>
+              <div class="summary-line">
+                <span>Hospitality GST & Resort Fee (18%)</span>
+                <span id="summary-tax-price" class="summary-amount">$64.80</span>
+              </div>
+              <div class="summary-divider"></div>
+              <div class="summary-line total">
+                <span>Grand Total</span>
+                <span id="summary-grand-total" class="summary-amount-total">$424.80</span>
+              </div>
+            </div>
+
+            <h4 class="form-section-title" style="margin-top: 15px;">4. Simulated Payment Authorization</h4>
+            <div class="mock-payment-box">
+              <div class="form-group">
+                <label for="pay-card-num">Card Number (Simulated)</label>
+                <input type="text" id="pay-card-num" value="•••• •••• •••• 4242" readonly>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="pay-expiry">Expiry</label>
+                  <input type="text" id="pay-expiry" value="12/28" readonly>
+                </div>
+                <div class="form-group">
+                  <label for="pay-cvv">CVC</label>
+                  <input type="text" id="pay-cvv" value="•••" readonly>
+                </div>
+              </div>
+              <p class="payment-disclaimer">
+                🔒 Mock Payment Simulation: Uses an idempotent tokenized authorization hook. No real currency is charged.
+              </p>
+            </div>
+
+            <button type="submit" class="btn-primary btn-block" id="btn-confirm-booking">
+              💳 Authorize & Confirm Reservation
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- MODAL: BOOKING CONFIRMATION VOUCHER -->
+  <dialog id="modal-voucher" class="custom-modal" aria-labelledby="modal-voucher-title">
+    <div class="modal-wrapper voucher-wrapper">
+      <div class="modal-header">
+        <h3 id="modal-voucher-title">🎉 Reservation Confirmed!</h3>
+        <button class="btn-close" onclick="closeVoucherModal()" aria-label="Close dialog">✕</button>
+      </div>
+      <div class="voucher-card" id="printable-voucher">
+        <div class="voucher-top">
+          <div class="voucher-brand">
+            <h4>Grand Horizon Resort & Suites</h4>
+            <p>Official Guest Booking Voucher</p>
+          </div>
+          <div class="voucher-ref">
+            <span class="ref-label">Booking Reference</span>
+            <span class="ref-code" id="voucher-ref-code">GH-2026-9041</span>
+          </div>
+        </div>
+
+        <div class="voucher-grid">
+          <div>
+            <span class="v-label">Guest Name</span>
+            <span class="v-val" id="voucher-guest-name">Alexander Wright</span>
+          </div>
+          <div>
+            <span class="v-label">Room Category</span>
+            <span class="v-val" id="voucher-room-category">Executive Ocean Suite</span>
+          </div>
+          <div>
+            <span class="v-label">Check-In Date</span>
+            <span class="v-val" id="voucher-checkin">Nov 10, 2026 (14:00)</span>
+          </div>
+          <div>
+            <span class="v-label">Check-Out Date</span>
+            <span class="v-val" id="voucher-checkout">Nov 12, 2026 (11:00)</span>
+          </div>
+          <div>
+            <span class="v-label">Guests</span>
+            <span class="v-val" id="voucher-guests">2 Adults</span>
+          </div>
+          <div>
+            <span class="v-label">Folio Status</span>
+            <span class="v-val text-emerald" id="voucher-status">Confirmed (Deposit Authorized)</span>
+          </div>
+        </div>
+
+        <div class="voucher-qr-section">
+          <div class="qr-placeholder">
+            <div class="qr-box">
+              <span class="qr-pixel"></span>
+              <span class="qr-text">QR SCAN<br/>AT DESK</span>
+            </div>
+          </div>
+          <div class="qr-instructions">
+            <strong>Check-In Instructions:</strong>
+            <p>Please present this digital confirmation voucher alongside your registered government photo identification at reception upon arrival.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="window.print()">🖨️ Print Voucher</button>
+        <button class="btn-primary" onclick="goToFrontDeskWithVoucher()">📋 View in Front Desk Manifest</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- MODAL: POST INCIDENTAL CHARGE -->
+  <dialog id="modal-post-charge" class="custom-modal" aria-labelledby="modal-charge-title">
+    <div class="modal-wrapper">
+      <div class="modal-header">
+        <h3 id="modal-charge-title">Post Incidental Room Charge</h3>
+        <button class="btn-close" onclick="closePostChargeModal()" aria-label="Close dialog">✕</button>
+      </div>
+      <form id="form-post-charge" onsubmit="event.preventDefault(); submitPostCharge();">
+        <div class="form-group">
+          <label for="charge-guest-stay">Select In-House Stay *</label>
+          <select id="charge-guest-stay" required>
+            <!-- Injected dynamically -->
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="charge-category">Charge Category *</label>
+          <select id="charge-category" required>
+            <option value="DINING">Fine Dining / Room Service</option>
+            <option value="MINIBAR">Mini-Bar Consumption</option>
+            <option value="SPA">Spa & Wellness Treatment</option>
+            <option value="LAUNDRY">Valet Laundry & Dry Cleaning</option>
+            <option value="EXCURSION">Resort Excursion / Yacht Charter</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="charge-desc">Item Description *</label>
+          <input type="text" id="charge-desc" required placeholder="e.g. Grilled Salmon & Wine (Room Service)">
+        </div>
+        <div class="form-group">
+          <label for="charge-amount">Amount ($ USD) *</label>
+          <input type="number" id="charge-amount" step="0.01" min="1" required placeholder="e.g. 65.00">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="closePostChargeModal()">Cancel</button>
+          <button type="submit" class="btn-primary">Post to Guest Folio</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Toast Notification Popup Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- JavaScript Application Bundle -->
+  <script src="app.js"></script>
+</body>
+</html>
