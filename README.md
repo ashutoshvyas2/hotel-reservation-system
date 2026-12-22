@@ -1,28 +1,28 @@
 # Hotel Room Reservation System (`Grand Horizon Resort & Suites`)
 
-Interactive browser-based hotel property management simulator and automated 36-page PDF technical report generator built with HTML, CSS, JavaScript, Python, and ReportLab.
+Interactive browser-based hotel property management simulator with an automated PDF documentation generator built with HTML, CSS, JavaScript, Python, and ReportLab.
 
 ---
 
 ## Overview
 
-This repository contains two deliverables:
+This repository contains two components:
 
-1. **Interactive Web Simulator (`website/`):** A client-side hotel reservation and property management simulator deployed via GitHub Pages. Covers room search & booking, front-desk check-in/check-out, housekeeping status board, folio & incidental billing, a concurrency & locking simulator, manager KPI analytics (`Available`, `Occupancy`, `ADR`, `RevPAR`), and an interactive **How It Works** software engineering guide.
-2. **Technical Report Generator (`generate_pdf.py`, `diagrams.py`):** Python scripts using ReportLab to programmatically generate the 36-page `Hotel_Room_Reservation_System_Technical_Report.pdf`, complete with custom vector diagrams (DFDs, flowcharts, and system architecture figures).
+1. **Interactive Web Simulator (`website/`):** A client-side hotel reservation and property management simulator deployed via GitHub Pages. Covers room search & booking, front-desk check-in/check-out, housekeeping status board, folio & incidental billing, a concurrency & locking simulator, manager KPI analytics (`Available`, `Occupancy`, `ADR`, `RevPAR`), and an interactive **How It Works** system architecture guide.
+2. **PDF Documentation Generator (`generate_pdf.py`, `diagrams.py`):** Python scripts using ReportLab to programmatically generate `Hotel_Room_Reservation_System_Technical_Report.pdf`, complete with custom vector diagrams (DFDs, flowcharts, and system architecture figures).
 
 ---
 
-## Tech Stack (Implemented vs. Reference Design)
+## Tech Stack (Implemented vs. Target Architecture)
 
 | Scope | Technologies |
 | --- | --- |
 | **Interactive Web Simulator (Built)** | HTML5, CSS3, Vanilla JavaScript (in-memory state, no backend required) |
-| **PDF Report Generator (Built)** | Python 3, ReportLab (`platypus`, `pdfgen`, `graphics.shapes`) |
+| **PDF Documentation Generator (Built)** | Python 3, ReportLab (`platypus`, `pdfgen`, `graphics.shapes`) |
 | **Deployment** | GitHub Actions & GitHub Pages (`.github/workflows/pages.yml`) |
-| **Proposed Production Architecture (Report & Guide Only)** | React, TypeScript, Django REST Framework, Redis, PostgreSQL |
+| **Target Production Architecture (Docs & Guide Only)** | React, TypeScript, Django REST Framework, Redis, PostgreSQL |
 
-> **Important Note:** The **How It Works** tab in the demo and the PDF technical report illustrate a proposed three-tier production architecture (React, TypeScript, Django, Redis, PostgreSQL) as a software engineering design study. Those backend/database services are **not** bundled into or executed by the browser simulator—the live demo simulates booking flows and locking behavior purely in client-side JavaScript.
+> **Note:** The **How It Works** tab in the demo and the generated PDF outline a target three-tier production architecture (React, TypeScript, Django, Redis, PostgreSQL). Those backend/database services are **not** bundled into or executed by the browser simulator—the live demo simulates booking flows and locking behavior purely in client-side JavaScript.
 
 ---
 
@@ -32,8 +32,8 @@ This repository contains two deliverables:
 hotel-reservation-system/
 ├── .github/workflows/pages.yml                          # GitHub Pages deployment workflow
 ├── diagrams.py                                          # Custom ReportLab vector diagram builders
-├── generate_pdf.py                                      # 36-page PDF report generator script
-├── Hotel_Room_Reservation_System_Technical_Report.pdf   # Generated technical report
+├── generate_pdf.py                                      # Automated PDF documentation generator
+├── Hotel_Room_Reservation_System_Technical_Report.pdf   # Generated architecture documentation
 └── website/                                             # Static interactive simulator (GitHub Pages root)
     ├── index.html
     ├── styles.css
@@ -55,7 +55,7 @@ python -m http.server 8000
 
 Then visit `http://localhost:8000`.
 
-### Regenerate the PDF Technical Report
+### Regenerate the PDF Documentation
 ```bash
 pip install reportlab
 python generate_pdf.py
